@@ -1,4 +1,4 @@
 print("hello world")
-x = 1
+x = 2
 if x == 2:
     pass
