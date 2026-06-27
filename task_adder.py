@@ -1,14 +1,13 @@
 import tkinter as tk
 from tkinter import ttk
-from tkcalendar import DateEntry
 
 
 class TaskAdderPage(tk.Frame):
     def __init__(self, parent):
-
+        # Initializes this page frame as a sub-component inside a container window
         super().__init__(parent, bg="white")
 
-        # --- HEADER SECTION ---
+        # --- HEADER SECTION (Top Left) ---
         self.header_frame = tk.Frame(self, bg="white")
         self.header_frame.pack(fill="x", anchor="w", pady=(10, 20))
 
@@ -28,7 +27,7 @@ class TaskAdderPage(tk.Frame):
             fg="black"
         ).pack(anchor="w", pady=(5, 0))
 
-        # Border box
+        # --- CENTRAL INPUT CONTAINER PANEL (The Bordered Box) ---
         self.content_box = tk.LabelFrame(
             self,
             bg="white",
@@ -56,19 +55,17 @@ class TaskAdderPage(tk.Frame):
         self.subject_entry = tk.Entry(self.content_box, font=("Times New Roman", 11), bd=1, relief="solid")
         self.subject_entry.grid(row=1, column=1, sticky="ew", pady=12, padx=(40, 0))
 
-        # 3. Deadline (Dropdown Calendar Selector)
-        tk.Label(self.content_box, text="Deadline *", **lbl_opts).grid(row=2, column=0, sticky="w", pady=12)
-        self.deadline_picker = DateEntry(
-            self.content_box,
-            font=("Times New Roman", 11),
-            width=12,
-            background="maroon",
-            foreground="white",
-            borderwidth=1,
-            date_pattern="yyyy-mm-dd",
-            state="readonly"
-        )
-        self.deadline_picker.grid(row=2, column=1, sticky="ew", pady=12, padx=(40, 0))
+        # 3. Deadline (Standard Entry + Ghost Placeholder)
+        tk.Label(self.content_box, text="Deadline (YYYY-MM-DD) *", **lbl_opts).grid(row=2, column=0, sticky="w",
+                                                                                    pady=12)
+        self.deadline_entry = tk.Entry(self.content_box, font=("Times New Roman", 11), bd=1, relief="solid")
+        self.deadline_entry.grid(row=2, column=1, sticky="ew", pady=12, padx=(40, 0))
+
+        # Set up placeholder text logic
+        self.deadline_entry.insert(0, "YYYY-MM-DD")
+        self.deadline_entry.config(fg="gray")
+        self.deadline_entry.bind("<FocusIn>", lambda e: self._clear_placeholder())
+        self.deadline_entry.bind("<FocusOut>", lambda e: self._add_placeholder())
 
         # 4. Reminder Period
         tk.Label(self.content_box, text="Reminder Period", **lbl_opts).grid(row=3, column=0, sticky="w", pady=12)
@@ -88,54 +85,90 @@ class TaskAdderPage(tk.Frame):
         self.notes_text = tk.Text(self.content_box, font=("Times New Roman", 11), bd=1, relief="solid", height=4)
         self.notes_text.grid(row=4, column=1, sticky="ew", pady=12, padx=(40, 0))
 
-        # --- LOWER ACTION BAR BLOCK (CRUD Buttons) ---
+        # --- LOWER ACTION BAR BLOCK ---
         self.action_bar = tk.Frame(self, bg="white")
         self.action_bar.pack(fill="x", pady=(20, 0))
 
-        # Left Side Utilities: Subtle CRUD options
-        self.utility_frame = tk.Frame(self.action_bar, bg="white")
-        self.utility_frame.pack(side="left")
-
-        util_btn_opts = {
-            "font": ("Times New Roman", 10, "bold"), "bg": "white", "fg": "maroon",
-            "activebackground": "#f5f5f5", "activeforeground": "darkred",
-            "bd": 1, "relief": "solid", "padx": 10, "pady": 4, "cursor": "hand2"
-        }
-
-        self.update_btn = tk.Button(self.utility_frame, text="🔄 Update Selected", **util_btn_opts)
-        self.update_btn.pack(side="left", padx=(0, 10))
-
-        self.delete_btn = tk.Button(self.utility_frame, text="❌ Delete Selected", **util_btn_opts)
-        self.delete_btn.pack(side="left", padx=(0, 10))
-
-        self.clear_btn = tk.Button(self.utility_frame, text="🧹 Clear", command=self.clear_form, **util_btn_opts)
+        # Left Side: Minimalist Clear utility button
+        self.clear_btn = tk.Button(
+            self.action_bar,
+            text="🧹 Clear",
+            font=("Times New Roman", 10, "bold"),
+            bg="white",
+            fg="maroon",
+            activebackground="#f5f5f5",
+            activeforeground="darkred",
+            bd=1,
+            relief="solid",
+            padx=15,
+            pady=5,
+            cursor="hand2",
+            command=self.clear_form
+        )
         self.clear_btn.pack(side="left")
 
-        # Right Side: Primary Save action
+        # Right Side: Primary Save action button matching the expected wireframe layout
         self.save_btn = tk.Button(
             self.action_bar,
             text="Save Assignment",
             font=("Times New Roman", 12, "bold"),
-            bg="maroon", fg="white", activebackground="darkred", activeforeground="white",
-            bd=0, padx=25, pady=8, cursor="hand2"
+            bg="maroon",
+            fg="white",
+            activebackground="darkred",
+            activeforeground="white",
+            bd=0,
+            padx=25,
+            pady=8,
+            cursor="hand2"
         )
         self.save_btn.pack(side="right")
+
+    # --- Placeholder Management Logic ---
+    def _clear_placeholder(self):
+        if self.deadline_entry.get() == "YYYY-MM-DD":
+            self.deadline_entry.delete(0, tk.END)
+            self.deadline_entry.config(fg="black")
+
+    def _add_placeholder(self):
+        if not self.deadline_entry.get():
+            self.deadline_entry.insert(0, "YYYY-MM-DD")
+            self.deadline_entry.config(fg="gray")
 
     # --- Component Data Hooks ---
     def clear_form(self):
         """Resets fields back to default form state."""
         self.title_entry.delete(0, tk.END)
         self.subject_entry.delete(0, tk.END)
-        self.deadline_picker.set_date(self.deadline_picker.get_date())
+        self.deadline_entry.delete(0, tk.END)
+        self._add_placeholder()
         self.reminder_combobox.set("1 Day Before")
         self.notes_text.delete("1.0", tk.END)
 
     def get_data(self):
         """Extracts structured values from layout fields for easy backend handling."""
+        deadline_val = self.deadline_entry.get().strip()
+        if deadline_val == "YYYY-MM-DD":
+            deadline_val = ""
+
         return {
             "title": self.title_entry.get().strip(),
             "subject": self.subject_entry.get().strip(),
-            "deadline": self.deadline_picker.get_date().strftime('%Y-%m-%d'),
+            "deadline": deadline_val,
             "reminder_type": self.reminder_combobox.get(),
             "notes": self.notes_text.get("1.0", tk.END).strip()
         }
+
+
+# ==================== LOCAL SANDBOX TESTING ENGINE ====================
+if __name__ == "__main__":
+    app = tk.Tk()
+    app.title("Assignment Form Verification Sandbox")
+    app.geometry("1050x650")
+    app.configure(bg="white")
+    app.resizable(False, False)
+
+    # Simulates how your leader calls your page frame object cleanly inside their main window
+    page = TaskAdderPage(app)
+    page.pack(fill="both", expand=True, padx=50, pady=40)
+
+    app.mainloop()
