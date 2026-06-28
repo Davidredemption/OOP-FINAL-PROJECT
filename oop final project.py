@@ -5,7 +5,7 @@ from tkinter import PhotoImage
 
 root = tk.Tk()
 root.title("Smart Assignment Deadline Tracker")
-root.geometry("1050x650")
+root.geometry("1366x768")
 
 #sidebar
 
