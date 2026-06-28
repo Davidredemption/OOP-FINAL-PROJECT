@@ -3,6 +3,11 @@ from calendar_sys_fe import CalendarPage
 from task_adder_fe import TaskAdderPage
 from tkinter import PhotoImage
 from main_db_fe import MainDBPage
+from database import create_tables
+
+create_tables()
+
+#main window
 
 root = tk.Tk()
 root.title("Smart Assignment Deadline Tracker")

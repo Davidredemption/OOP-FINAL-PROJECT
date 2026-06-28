@@ -1,17 +1,54 @@
-import sqlite3
+import mysql.connector
+
+HOST = "localhost"
+USER = "root"
+PASSWORD = "pogi231"
+DATABASE = "assignment_tracker"
+
 
 def create_database():
-    connection = sqlite3.connect("tasks.db")
-    cursor = connection.cursor()
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS Tasks (
-        task_id INTEGER PRIMARY KEY AUTOINCREMENT,
-        title TEXT NOT NULL,
-        subject TEXT NOT NULL,
-        deadline TEXT NOT NULL,
-        reminder_type TEXT,
-        status TEXT DEFAULT 'Pending',
-        notes TEXT)""")
+    conn = mysql.connector.connect(
+        host=HOST,
+        user=USER,
+        password=PASSWORD
+    )
 
-    connection.commit()
-    connection.close()
+    cursor = conn.cursor()
+    cursor.execute(f"CREATE DATABASE IF NOT EXISTS {DATABASE}")
+
+    cursor.close()
+    conn.close()
+
+
+def get_connection():
+    return mysql.connector.connect(
+        host=HOST,
+        user=USER,
+        password=PASSWORD,
+        database=DATABASE
+    )
+
+
+def create_tables():
+    # Create the database first
+    create_database()
+
+    # Then connect to it
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS assignments (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            title VARCHAR(255) NOT NULL,
+            subject VARCHAR(255) NOT NULL,
+            deadline DATE NOT NULL,
+            reminder_type VARCHAR(50),
+            status VARCHAR(20) DEFAULT 'Pending',
+            notes TEXT
+        )
+    """)
+
+    conn.commit()
+    cursor.close()
+    conn.close()
