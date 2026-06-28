@@ -1,11 +1,17 @@
+import database
 import tkinter as tk
-from tkinter import ttk
-
+from datetime import datetime, date
+from tkinter import ttk, messagebox
 
 class TaskAdderPage(tk.Frame):
-    def __init__(self, parent):
+    def __init__(self, parent, db_connection = None):
         # Initializes this page frame as a flexible container
         super().__init__(parent, bg="white")
+        if db_connection is None:
+            db_connection = database.get_connection()
+
+        self.db = db_connection
+        self.cursor = self.db.cursor()
 
         # --- MASTER MARGIN CONTAINER ---
         # This keeps the page itself fully modular, but adds the needed outer padding space internally
@@ -39,8 +45,7 @@ class TaskAdderPage(tk.Frame):
             bd=1,
             relief="solid",
             padx=40,
-            pady=30
-        )
+            pady=30)
         self.content_box.pack(fill="both", expand=True, pady=10)
 
         # COLUMN WEIGHTS: Enables responsive horizontal stretching
@@ -80,14 +85,12 @@ class TaskAdderPage(tk.Frame):
         style.configure("Custom.TCombobox", font=("Times New Roman", 11))
         reminder_options = ["None", "1 Day Before", "2 Days Before", "1 Week Before"]
         self.reminder_combobox = ttk.Combobox(
-            self.content_box, values=reminder_options, state="readonly", style="Custom.TCombobox"
-        )
+            self.content_box, values=reminder_options, state="readonly", style="Custom.TCombobox")
         self.reminder_combobox.grid(row=3, column=1, sticky="ew", pady=10, padx=(40, 0))
         self.reminder_combobox.set("1 Day Before")
 
         # 5. Additional Notes
-        tk.Label(self.content_box, text="Additional Notes (optional)", **lbl_opts).grid(row=4, column=0, sticky="nw",
-                                                                                        pady=10)
+        tk.Label(self.content_box, text="Additional Notes (optional)", **lbl_opts).grid(row=4, column=0, sticky="nw", pady=10)
         self.notes_text = tk.Text(self.content_box, font=("Times New Roman", 11), bd=1, relief="solid", height=4)
         self.notes_text.grid(row=4, column=1, sticky="ew", pady=10, padx=(40, 0))
 
@@ -109,8 +112,7 @@ class TaskAdderPage(tk.Frame):
             padx=15,
             pady=6,
             cursor="hand2",
-            command=self.clear_form
-        )
+            command=self.clear_form)
         self.clear_btn.pack(side="left")
 
         # Right Side: Save action control
@@ -125,14 +127,31 @@ class TaskAdderPage(tk.Frame):
             bd=0,
             padx=20,
             pady=8,
-            cursor="hand2"
-        )
+            cursor="hand2",
+            command=self.save_assignments)
         self.save_btn.pack(side="right")
+
+    # --- Updates Database ---
+    def save_assignments(self) -> None:
+        data: dict | None = self.get_data()
+        if data is None:
+            return
+        try:
+            self.cursor.execute(
+                "INSERT INTO assignments (title, subject, deadline, reminder_type, notes) VALUES (%s, %s, %s, %s, %s)",
+                (data["title"], data["subject"], data["deadline"], data["reminder_type"], data["notes"]))
+            self.db.commit()
+            messagebox.showinfo("Success", "Assignment saved successfully")
+            self.clear_form()
+        except Exception as error:
+            self.db.rollback()
+            messagebox.showerror("Database Error", f"Something went wrong:\n{error}")
+            return
 
     # --- Focus Placeholder Triggers ---
     def _clear_placeholder(self):
         if self.deadline_entry.get() == "YYYY-MM-DD":
-            self.deadline_entry.delete(0, tk.END)
+            self.deadline_entry.delete(0, "end")
             self.deadline_entry.config(fg="black")
 
     def _add_placeholder(self):
@@ -143,23 +162,41 @@ class TaskAdderPage(tk.Frame):
     # --- Component Interface Methods ---
     def clear_form(self):
         """Resets fields back to default empty state."""
-        self.title_entry.delete(0, tk.END)
-        self.subject_entry.delete(0, tk.END)
-        self.deadline_entry.delete(0, tk.END)
+        self.title_entry.delete(0, "end")
+        self.subject_entry.delete(0, "end")
+        self.deadline_entry.delete(0, "end")
         self._add_placeholder()
         self.reminder_combobox.set("1 Day Before")
-        self.notes_text.delete("1.0", tk.END)
+        self.notes_text.delete("1.0", "end")
 
-    def get_data(self):
+    def get_data(self) -> dict | None:
         """Extracts text data safely from entry forms for backend database handling."""
-        deadline_val = self.deadline_entry.get().strip()
-        if deadline_val == "YYYY-MM-DD":
-            deadline_val = ""
+        title: str = self.title_entry.get().strip()
+        subject: str = self.subject_entry.get().strip()
+        deadline: str = self.deadline_entry.get().strip()
+        reminder: str = self.reminder_combobox.get().strip()
+        notes: str = self.notes_text.get("1.0", "end").strip()
+
+        if not title or not subject or not deadline or not reminder:
+            messagebox.showerror("Error", "Please fill in all required fields")
+            return None
+
+        try:
+            deadline_val: date = datetime.strptime(deadline, "%Y-%m-%d").date()
+        except ValueError:
+            messagebox.showerror("Invalid Date", "Deadline must be YYYY-MM-DD format.\nExample: 2026-12-24")
+            return None
 
         return {
-            "title": self.title_entry.get().strip(),
-            "subject": self.subject_entry.get().strip(),
+            "title": title,
+            "subject": subject,
             "deadline": deadline_val,
-            "reminder_type": self.reminder_combobox.get(),
-            "notes": self.notes_text.get("1.0", tk.END).strip()
-        }
+            "reminder_type": reminder,
+            "notes": notes}
+
+    def close_connection(self) -> None:
+        try:
+            self.cursor.close()
+            self.db.close()
+        except Exception:
+            pass
