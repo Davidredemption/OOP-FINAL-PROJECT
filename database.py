@@ -2,7 +2,7 @@ import mysql.connector
 
 HOST = "localhost"
 USER = "root"
-PASSWORD = "080821"
+PASSWORD = "insert_password"
 DATABASE = "assignment_tracker"
 
 
@@ -10,7 +10,7 @@ def create_database():
     conn = mysql.connector.connect(
         host=HOST,
         user=USER,
-        password="080821"
+        password="insert_password"
     )
 
     cursor = conn.cursor()
@@ -24,7 +24,7 @@ def get_connection():
     return mysql.connector.connect(
         host=HOST,
         user=USER,
-        password="080821",
+        password="insert_password",
         database=DATABASE
     )
 
