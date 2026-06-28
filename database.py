@@ -2,7 +2,7 @@ import mysql.connector
 
 HOST = "localhost"
 USER = "root"
-PASSWORD = "080821"
+PASSWORD = "hehe"
 DATABASE = "assignment_tracker"
 
 
