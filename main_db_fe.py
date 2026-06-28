@@ -65,6 +65,8 @@ class MainDBPage(tk.Frame):
 
             return value
 
+
+
         # Save labels
         self.pending = make_card(cards_frame, "Pending", "blue", 0)
         self.completed = make_card(cards_frame, "Completed", "green", 1)
