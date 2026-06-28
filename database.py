@@ -2,7 +2,7 @@ import mysql.connector
 
 HOST = "localhost"
 USER = "root"
-PASSWORD = "pogi231"
+PASSWORD = "080821"
 DATABASE = "assignment_tracker"
 
 
@@ -52,3 +52,21 @@ def create_tables():
     conn.commit()
     cursor.close()
     conn.close()
+
+def get_assignments_by_date(selected_date):
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    query = """
+        SELECT *
+        FROM assignments
+        WHERE deadline = %s
+    """
+
+    cursor.execute(query, (selected_date,))
+    assignments = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return assignments

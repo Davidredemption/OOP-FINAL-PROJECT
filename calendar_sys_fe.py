@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkcalendar import Calendar
-
+from datetime import datetime
+from database import get_assignments_by_date
 
 class CalendarPage(tk.Frame):
     def __init__(self, parent):
@@ -71,14 +72,48 @@ class CalendarPage(tk.Frame):
         # Event Binding
         self.cal.bind("<<CalendarSelected>>", self.on_date_select)
 
-    def on_date_select(self, event):
+    def on_date_select(self,_event):
         selected_date = self.cal.get_date()
 
-        self.date_label.config(
-            text=f"Selected Date: {selected_date}"
-        )
+        # Convert date for MySQL query
+        mysql_date = datetime.strptime(selected_date, "%m/%d/%y").strftime("%Y-%m-%d")
 
-        # Placeholder for backend integration
-        self.details_label.config(
-            text="No assignments found."
-        )
+        #  Format date for displaying in the GUI
+        pretty_date = datetime.strptime(selected_date,"%m/%d/%y").strftime("%B %d, %Y")
+
+        self.date_label.config(text=f"Selected Date: {pretty_date}")
+
+        # Retrieve assignments from the database
+        try:
+            assignments = get_assignments_by_date(mysql_date)
+
+        # Show database errors without crashing the program
+        except Exception as e:
+            self.details_label.config(
+                text=f"Database Error:\n{e}"
+            )
+            return
+
+        # Display assignments for the selected date
+        if assignments:
+            display_text = ""
+
+            for task in assignments:
+                display_text += (
+                    f"Title     : {task['title']}\n"
+                    f"Subject   : {task['subject']}\n"
+                    f"Status    : {task['status']}\n"
+                    f"Reminder  : {task['reminder_type']}\n"
+                )
+
+                # Display notes if available
+                if task["notes"]:
+                    display_text += f"Notes     : {task['notes']}\n"
+
+                display_text += "\n" + "_" * 35 + "\n\n"
+
+            self.details_label.config(text=display_text)
+
+         # No assignments found for the selected date
+        else:
+            self.details_label.config(text="No assignments scheduled for this date.")
