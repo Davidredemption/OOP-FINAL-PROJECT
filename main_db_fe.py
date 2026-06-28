@@ -1,3 +1,4 @@
+import database
 import tkinter as tk
 from tkinter import ttk
 
@@ -51,17 +52,23 @@ class MainDBPage(tk.Frame):
                 font=("Times New Roman", 12, "bold")
             ).pack(side="left")
 
-            tk.Label(
+            # Get label
+            value = tk.Label(
                 pad,
                 text="0",
                 bg="white",
                 fg="black",
                 font=("Times New Roman", 24, "bold")
-            ).pack(side="right")
+            )
+            
+            value.pack(side="right")
 
-        make_card(cards_frame, "Pending", "blue", 0)
-        make_card(cards_frame, "Completed", "green", 1)
-        make_card(cards_frame, "Overdue", "red", 2)
+            return value
+
+        # Save labels
+        self.pending = make_card(cards_frame, "Pending", "blue", 0)
+        self.completed = make_card(cards_frame, "Completed", "green", 1)
+        self.overdue = make_card(cards_frame, "Overdue", "red", 2)
 
         # ================= MAIN SPLIT =================
         dashboard_frame = tk.Frame(self, bg="white")
@@ -126,6 +133,9 @@ class MainDBPage(tk.Frame):
 
         self.tree.pack(side="left", fill="both", expand=True)
         scrollbar.pack(side="right", fill="y")
+        # loads assignments and status
+        self.load_assignments()
+        self.load_status()
 
         # ================= BUTTONS =================
         btn_frame = tk.Frame(recent_frame, bg="white")
@@ -211,3 +221,36 @@ class MainDBPage(tk.Frame):
             justify="left"
         )
         self.next_week_label.pack(anchor="w", padx=30)
+    
+    def load_assignments(self):
+        for item in self.tree.get_children():
+            self.tree.delete(item)
+
+        rows = database.get_assignments()
+
+        for row in rows:
+            self.tree.insert("", "end", values = row)
+
+    def load_status(self):
+        rows = database.get_assignments()
+
+        pending = 0
+        completed = 0
+        overdue = 0
+
+
+        for row in rows:
+            status = row[3]
+
+            if status == "Pending":
+                pending += 1
+            elif status == "Completed":
+                completed += 1
+            elif status == "Overdue":
+                overdue += 1
+            
+        self.pending.config(text=str(pending))
+        self.completed.config(text=str(completed))
+        self.overdue.config(text=str(overdue))
+
+
