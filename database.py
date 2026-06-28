@@ -10,7 +10,7 @@ def create_database():
     conn = mysql.connector.connect(
         host=HOST,
         user=USER,
-        password="Da_passw0rd"
+        password="insert password"
     )
 
     cursor = conn.cursor()
@@ -24,7 +24,7 @@ def get_connection():
     return mysql.connector.connect(
         host=HOST,
         user=USER,
-        password="Da_passw0rd",
+        password="insert_password",
         database=DATABASE
     )
 
