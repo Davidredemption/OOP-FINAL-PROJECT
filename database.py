@@ -10,7 +10,7 @@ def create_database():
     conn = mysql.connector.connect(
         host=HOST,
         user=USER,
-        password=PASSWORD
+        password="insert_password"
     )
 
     cursor = conn.cursor()
@@ -24,7 +24,7 @@ def get_connection():
     return mysql.connector.connect(
         host=HOST,
         user=USER,
-        password=PASSWORD,
+        password="insert_password",
         database=DATABASE
     )
 
@@ -70,3 +70,15 @@ def get_assignments_by_date(selected_date):
     conn.close()
 
     return assignments
+
+def get_assignments():
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("SELECT title, subject, deadline, status FROM assignments")
+    rows = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return rows
