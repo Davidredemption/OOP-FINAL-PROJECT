@@ -4,12 +4,17 @@ from tkinter import ttk
 
 class TaskAdderPage(tk.Frame):
     def __init__(self, parent):
-        # Initializes this page frame as a completely independent, flexible container
+        # Initializes this page frame as a flexible container
         super().__init__(parent, bg="white")
 
+        # --- MASTER MARGIN CONTAINER ---
+        # This keeps the page itself fully modular, but adds the needed outer padding space internally
+        self.wrapper = tk.Frame(self, bg="white")
+        self.wrapper.pack(fill="both", expand=True, padx=40, pady=30)
+
         # --- HEADER SECTION ---
-        self.header_frame = tk.Frame(self, bg="white")
-        self.header_frame.pack(fill="x", anchor="w", pady=(20, 10))
+        self.header_frame = tk.Frame(self.wrapper, bg="white")
+        self.header_frame.pack(fill="x", anchor="w", pady=(0, 10))
 
         tk.Label(
             self.header_frame,
@@ -29,7 +34,7 @@ class TaskAdderPage(tk.Frame):
 
         # --- CENTRAL INNER PANEL (The Bordered Box) ---
         self.content_box = tk.LabelFrame(
-            self,
+            self.wrapper,
             bg="white",
             bd=1,
             relief="solid",
@@ -41,7 +46,7 @@ class TaskAdderPage(tk.Frame):
         # COLUMN WEIGHTS: Enables responsive horizontal stretching
         self.content_box.columnconfigure(1, weight=1)
 
-        # ROW WEIGHTS: Distributes space evenly so it doesn't compress or squish vertically
+        # ROW WEIGHTS: Distributes space evenly so fields don't compress vertically
         for i in range(5):
             self.content_box.rowconfigure(i, weight=1)
 
@@ -87,7 +92,7 @@ class TaskAdderPage(tk.Frame):
         self.notes_text.grid(row=4, column=1, sticky="ew", pady=10, padx=(40, 0))
 
         # --- LOWER ACTION BAR BLOCK ---
-        self.action_bar = tk.Frame(self, bg="white")
+        self.action_bar = tk.Frame(self.wrapper, bg="white")
         self.action_bar.pack(fill="x", pady=(20, 0))
 
         # Left Side: Clear utility control
@@ -108,7 +113,7 @@ class TaskAdderPage(tk.Frame):
         )
         self.clear_btn.pack(side="left")
 
-        # Right Side: Save action control matching your target design layout
+        # Right Side: Save action control
         self.save_btn = tk.Button(
             self.action_bar,
             text="Save Assignment",
