@@ -81,6 +81,14 @@ task_adder.place(relwidth=1, relheight=1)
 dashboard = MainDBPage(content)
 dashboard.place(relwidth=1, relheight=1)
 
+task_adder.dashboard = dashboard
+
 show_page(dashboard)
+
+def close() -> None:
+    task_adder.close_connection()
+    root.destroy()
+
+root.protocol("WM_DELETE_WINDOW", close)
 
 root.mainloop()

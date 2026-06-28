@@ -231,7 +231,16 @@ class MainDBPage(tk.Frame):
         rows = database.get_assignments()
 
         for row in rows:
-            self.tree.insert("", "end", values = row)
+            self.tree.insert(
+                "",
+                "end",
+                values=(
+                    row["title"],
+                    row["subject"],
+                    row["deadline"],
+                    row["status"]
+                )
+            )
 
     def load_status(self):
         rows = database.get_assignments()
@@ -242,7 +251,7 @@ class MainDBPage(tk.Frame):
 
 
         for row in rows:
-            status = row[3]
+            status = row["status"]
 
             if status == "Pending":
                 pending += 1

@@ -141,6 +141,10 @@ class TaskAdderPage(tk.Frame):
                 "INSERT INTO assignments (title, subject, deadline, reminder_type, notes) VALUES (%s, %s, %s, %s, %s)",
                 (data["title"], data["subject"], data["deadline"], data["reminder_type"], data["notes"]))
             self.db.commit()
+
+            self.dashboard.load_assignments()
+            self.dashboard.load_status()
+
             messagebox.showinfo("Success", "Assignment saved successfully")
             self.clear_form()
         except Exception as error:
