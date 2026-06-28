@@ -1,7 +1,8 @@
 import tkinter as tk
-from calendar_sys import CalendarPage
-from task_adder import TaskAdderPage
+from calendar_sys_fe import CalendarPage
+from task_adder_fe import TaskAdderPage
 from tkinter import PhotoImage
+from main_db_fe import MainDBPage
 
 root = tk.Tk()
 root.title("Smart Assignment Deadline Tracker")
@@ -38,6 +39,14 @@ tk.Label(
 
 #sidebar buttons
 
+
+tk.Button(
+    sidebar,
+    text="Dashboard",
+    command=lambda: show_page(dashboard),
+    width=20
+).pack(pady=(0,20))
+
 tk.Button(
     sidebar,
     text="Task Adder",
@@ -52,19 +61,21 @@ tk.Button(
     width=20
 ).pack(pady=20)
 
+
 #pages itself
 
 content = tk.Frame(root, bg="white")
 content.pack(side="right", fill="both", expand=True)
 
 cal_page = CalendarPage(content)
-
 cal_page.place(relwidth=1, relheight=1)
 
 task_adder = TaskAdderPage(content)
 task_adder.place(relwidth=1, relheight=1)
 
+dashboard = MainDBPage(content)
+dashboard.place(relwidth=1, relheight=1)
 
-
+show_page(dashboard)
 
 root.mainloop()
