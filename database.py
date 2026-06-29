@@ -1,5 +1,5 @@
 import mysql.connector
-from datetime import date
+from datetime import date, timedelta
 
 HOST = "localhost"
 USER = "root"
@@ -83,6 +83,26 @@ def get_assignments():
     conn.commit()
 
     cursor.execute("SELECT title, subject, deadline, status FROM assignments")
+    rows = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return rows
+
+def get_upcoming_assignments(start_date, end_date):
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    query = """
+        SELECT title, deadline
+        FROM assignments
+        WHERE deadline BETWEEN %s AND %s
+        AND status = 'Pending'
+        ORDER BY deadline
+    """
+
+    cursor.execute(query, (start_date, end_date))
     rows = cursor.fetchall()
 
     cursor.close()

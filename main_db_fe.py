@@ -1,5 +1,6 @@
 import database
 import tkinter as tk
+from datetime import date, timedelta
 from tkinter import ttk
 from tkinter import messagebox
 
@@ -227,6 +228,8 @@ class MainDBPage(tk.Frame):
             justify="left"
         )
         self.next_week_label.pack(anchor="w", padx=30)
+
+        self.load_upcoming_deadlines()
     
     def load_assignments(self):
         for item in self.tree.get_children():
@@ -481,10 +484,44 @@ class MainDBPage(tk.Frame):
         )
         btn_save.grid(row=0, column=1, padx=10, sticky="w")
 
+    def load_upcoming_deadlines(self):
+        today = date.today()
 
+        rows = database.get_upcoming_assignments(
+            today + timedelta(days=1),
+            today + timedelta(days=14)
+        )
+
+        tomorrow_tasks = []
+        week_tasks = []
+        next_week_tasks = []
+
+        for row in rows:
+            days = (row["deadline"] - today).days
+            text = f"• {row['title']} ({row['deadline']})"
+
+            if days == 1:
+                tomorrow_tasks.append(text)
+            elif 2 <= days <= 7:
+                week_tasks.append(text)
+            elif 8 <= days <= 14:
+                next_week_tasks.append(text)
+
+        self.tomorrow_label.config(
+            text="\n".join(tomorrow_tasks) if tomorrow_tasks else "No upcoming deadlines"
+        )
+
+        self.week_label.config(
+            text="\n".join(week_tasks) if week_tasks else "No upcoming deadlines"
+        )
+
+        self.next_week_label.config(
+            text="\n".join(next_week_tasks) if next_week_tasks else "No upcoming deadlines"
+        )
 
 
     def refresh_dashboard(self):
         self.load_assignments()
         self.load_status()
+        self.load_upcoming_deadlines()
 

@@ -145,6 +145,7 @@ class TaskAdderPage(tk.Frame):
 
             self.dashboard.load_assignments()
             self.dashboard.load_status()
+            self.dashboard.load_upcoming_deadlines()
 
             messagebox.showinfo("Success", "Assignment saved successfully")
             self.clear_form()
