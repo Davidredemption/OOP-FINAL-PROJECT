@@ -1,8 +1,9 @@
 import mysql.connector
+from datetime import date
 
 HOST = "localhost"
 USER = "root"
-PASSWORD = "password"
+PASSWORD = "root"
 DATABASE = "assignment_tracker"
 
 
@@ -74,6 +75,12 @@ def get_assignments_by_date(selected_date):
 def get_assignments():
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
+
+    today: date = date.today()
+
+    cursor.execute("UPDATE assignments SET status = 'Overdue' WHERE deadline < %s AND status = 'Pending'", (today,))
+    cursor.execute("UPDATE assignments SET status = 'Pending' WHERE deadline >= %s AND status = 'Overdue'", (today,))
+    conn.commit()
 
     cursor.execute("SELECT title, subject, deadline, status FROM assignments")
     rows = cursor.fetchall()
