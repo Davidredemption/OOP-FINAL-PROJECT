@@ -4,7 +4,7 @@ from datetime import datetime, date
 from tkinter import ttk, messagebox
 
 class TaskAdderPage(tk.Frame):
-    def __init__(self, parent, db_connection = None):
+    def __init__(self, parent, db_connection = None, dashboard = None):
         # Initializes this page frame as a flexible container
         super().__init__(parent, bg="white")
         if db_connection is None:
@@ -12,6 +12,7 @@ class TaskAdderPage(tk.Frame):
 
         self.db = db_connection
         self.cursor = self.db.cursor()
+        self.dashboard = dashboard
 
         # --- MASTER MARGIN CONTAINER ---
         # This keeps the page itself fully modular, but adds the needed outer padding space internally
