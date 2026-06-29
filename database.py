@@ -2,7 +2,7 @@ import mysql.connector
 
 HOST = "localhost"
 USER = "root"
-PASSWORD = "pogi231"
+PASSWORD = "password"
 DATABASE = "assignment_tracker"
 
 
@@ -82,3 +82,33 @@ def get_assignments():
     conn.close()
 
     return rows
+
+def mark_assignment_completed(title):
+    conn = get_connection()
+    cursor = conn.cursor()
+    query = "UPDATE assignments SET status = %s WHERE title = %s"
+    cursor.execute(query, ("Completed", title))
+
+    conn.commit()
+    cursor.close()
+    conn.close()
+
+def remove_assignment(title):
+    conn = get_connection()
+    cursor = conn.cursor()
+    query = "DELETE FROM assignments WHERE title = %s"
+    cursor.execute(query, (title,))
+
+    conn.commit()
+    cursor.close()
+    conn.close()
+
+def edit_assignment(old_title, new_title, subject, deadline, notes, status):
+    conn = get_connection()
+    cursor = conn.cursor()
+    query = "UPDATE assignments SET title = %s, subject = %s, deadline = %s, notes = %s, status = %s WHERE title = %s"
+    cursor.execute(query, (new_title, subject, deadline, notes, status, old_title))
+
+    conn.commit()
+    cursor.close()
+    conn.close()

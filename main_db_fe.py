@@ -1,6 +1,7 @@
 import database
 import tkinter as tk
 from tkinter import ttk
+from tkinter import messagebox
 
 
 class MainDBPage(tk.Frame):
@@ -148,7 +149,8 @@ class MainDBPage(tk.Frame):
             text="✔ Mark Done",
             bg="#2E8B57",
             fg="white",
-            width=12
+            width=12,
+            command=self.mark_as_done
         ).pack(side="left", padx=5)
 
         tk.Button(
@@ -156,7 +158,8 @@ class MainDBPage(tk.Frame):
             text="✏ Edit",
             bg="#1E90FF",
             fg="white",
-            width=10
+            width=10,
+            command=self.edit
         ).pack(side="left", padx=5)
 
         tk.Button(
@@ -164,7 +167,8 @@ class MainDBPage(tk.Frame):
             text="🗑 Remove",
             bg="#B22222",
             fg="white",
-            width=10
+            width=10,
+            command=self.remove
         ).pack(side="left", padx=5)
 
         # ================= UPCOMING =================
@@ -264,4 +268,223 @@ class MainDBPage(tk.Frame):
         self.completed.config(text=str(completed))
         self.overdue.config(text=str(overdue))
 
+    def mark_as_done(self):
+        selected_item = self.tree.selection()
+
+        if not selected_item:
+            messagebox.showwarning("Selection Error", "Please select an assignment from the list first!")
+            return
+
+        item_values = self.tree.item(selected_item, "values")
+        assignment_title = item_values[0]
+
+        try:
+            database.mark_assignment_completed(assignment_title)
+
+            item_values = self.tree.item(selected_item, "values")
+            assignment_title = item_values[0]
+            status = item_values[3]
+
+            if status == "Completed":
+                messagebox.showinfo("Error", "Already Marked as Done.")
+            else:
+                messagebox.showinfo("Success", f"'{assignment_title}' marked as completed.")
+                self.refresh_dashboard()
+
+        except Exception as e:
+            messagebox.showerror("Database Error", f"Failed to update task: {e}")
+
+    def remove(self):
+        selected_item = self.tree.selection()
+
+        if not selected_item:
+            messagebox.showwarning("Selection Error", "Please select an assignment from the list first.")
+            return
+
+        item_values = self.tree.item(selected_item, "values")
+        assignment_title = item_values[0]
+
+        confirmation = messagebox.askyesno("DELETING DATA", "Are you sure you want to delete this assignment?")
+
+        if confirmation:
+            try:
+                database.remove_assignment(assignment_title)
+                messagebox.showinfo("Success", f"'{assignment_title}' has been deleted.")
+                self.refresh_dashboard()
+
+            except Exception as e:
+                messagebox.showerror("Database Error", f"Failed to update task: {e}")
+
+        else:
+            pass
+
+    def edit(self):
+        selected_item = self.tree.selection()
+        if not selected_item:
+            messagebox.showwarning("Selection Error", "Please select an assignment from the list first.")
+            return
+
+        item_values = self.tree.item(selected_item, "values")
+        assignment_title = item_values[0]
+        assignment_subject = item_values[1]
+        assignment_deadline = item_values[2]
+
+        assignment_notes = ""
+
+        try:
+            conn = database.get_connection()
+            cursor = conn.cursor()
+
+            query = "SELECT notes FROM assignments WHERE title = %s"
+            cursor.execute(query, (assignment_title,))
+            result = cursor.fetchone()
+
+            if result and result[0] is not None:
+                assignment_notes = result[0]
+
+            cursor.close()
+            conn.close()
+
+        except Exception as e:
+            print(f"Error fetching notes: {e}")
+
+        COLOR_PRIMARY = "#8A1C14"
+        COLOR_BG = "#F4F4F4"
+        COLOR_TEXT = "#333333"
+        COLOR_WHITE = "#FFFFFF"
+
+        popup = tk.Toplevel(self)
+        popup.title("Edit Assignment")
+        popup.geometry("420x380")
+        popup.configure(bg=COLOR_BG)
+
+        popup.grab_set()
+        popup.resizable(False, False)
+
+        header_frame = tk.Frame(popup, bg=COLOR_PRIMARY, height=50)
+        header_frame.pack(fill="x", side="top")
+        header_frame.pack_propagate(False)
+
+        header_label = tk.Label(
+            header_frame,
+            text="Modify Assignment Details",
+            fg=COLOR_WHITE,
+            bg=COLOR_PRIMARY,
+            font=("Helvetica", 11, "bold")
+        )
+        header_label.pack(pady=12)
+
+        form_frame = tk.Frame(popup, bg=COLOR_BG, padx=25, pady=20)
+        form_frame.pack(fill="both", expand=True)
+
+        label_font = ("Helvetica", 10, "bold")
+        entry_font = ("Helvetica", 10)
+
+        # Row 0: Assignment Name
+        tk.Label(form_frame, text="Assignment Name:", bg=COLOR_BG, fg=COLOR_TEXT, font=label_font).grid(row=0, column=0,
+                                                                                                        sticky="w",
+                                                                                                        pady=8)
+        entry_name = tk.Entry(form_frame, font=entry_font, width=28)
+        entry_name.insert(0, assignment_title)
+        entry_name.grid(row=0, column=1, pady=8, padx=5, sticky="w")
+
+        # Row 1: Subject
+        tk.Label(form_frame, text="Subject / Course:", bg=COLOR_BG, fg=COLOR_TEXT, font=label_font).grid(row=1,
+                                                                                                         column=0,
+                                                                                                         sticky="w",
+                                                                                                         pady=8)
+        entry_subject = tk.Entry(form_frame, font=entry_font, width=28)
+        entry_subject.insert(0, assignment_subject)
+        entry_subject.grid(row=1, column=1, pady=8, padx=5, sticky="w")
+
+        # Row 2: Due Date
+        tk.Label(form_frame, text="Due Date (YYYY-MM-DD):", bg=COLOR_BG, fg=COLOR_TEXT, font=label_font).grid(row=2,
+                                                                                                              column=0,
+                                                                                                              sticky="w",
+                                                                                                              pady=8)
+        entry_date = tk.Entry(form_frame, font=entry_font, width=28)
+        entry_date.insert(0, assignment_deadline)
+        entry_date.grid(row=2, column=1, pady=8, padx=5, sticky="w")
+
+        # Row 3: Notes
+        tk.Label(form_frame, text="Notes:", bg=COLOR_BG, fg=COLOR_TEXT, font=label_font).grid(row=3, column=0,
+                                                                                              sticky="w", pady=8)
+        entry_notes = tk.Entry(form_frame, font=entry_font, width=28)
+        entry_notes.insert(0, assignment_notes)
+        entry_notes.grid(row=3, column=1, pady=8, padx=5, sticky="w")
+
+        # Row 4: Status
+        tk.Label(form_frame, text="Status:", bg=COLOR_BG, fg=COLOR_TEXT, font=label_font).grid(row=4, column=0,
+                                                                                               sticky="w", pady=8)
+
+        # Create the dropdown menu
+        combo_status = ttk.Combobox(form_frame, font=entry_font, width=26, state="readonly")
+        combo_status['values'] = ("Pending", "Completed")
+
+        current_status = item_values[3] if len(item_values) > 3 else "Pending"
+        combo_status.set(current_status)
+
+        combo_status.grid(row=4, column=1, pady=8, padx=5, sticky="w")
+
+        def save_changes():
+            updated_name = entry_name.get().strip()
+            updated_subject = entry_subject.get().strip()
+            updated_date = entry_date.get().strip()
+            updated_notes = entry_notes.get().strip()
+            updated_status = combo_status.get().strip()
+
+            if not updated_name or not updated_subject or not updated_date:
+                messagebox.showwarning("Validation Error", "All fields must be filled out.", parent=popup)
+                return
+
+            try:
+                database.edit_assignment(assignment_title, updated_name, updated_subject, updated_date, updated_notes, updated_status)
+                self.refresh_dashboard()
+
+            except Exception as e:
+                messagebox.showerror("Database Error", f"Failed to update task: {e}")
+
+            messagebox.showinfo("Success", "Assignment details updated successfully!", parent=popup)
+            popup.destroy()
+
+        btn_frame = tk.Frame(form_frame, bg=COLOR_BG)
+        btn_frame.grid(row=5, column=0, columnspan=2, pady=25, sticky="ew")
+
+        btn_frame.columnconfigure(0, weight=1)
+        btn_frame.columnconfigure(1, weight=1)
+
+        btn_cancel = tk.Button(
+            btn_frame,
+            text="Cancel",
+            command=popup.destroy,
+            bg="#D1D1D1",
+            fg=COLOR_TEXT,
+            font=("Helvetica", 9, "bold"),
+            padx=15,
+            pady=6,
+            bd=0,
+            cursor="hand2"
+        )
+        btn_cancel.grid(row=0, column=0, padx=10, sticky="e")
+
+        btn_save = tk.Button(
+            btn_frame,
+            text="Save Changes",
+            command=save_changes,
+            bg=COLOR_PRIMARY,
+            fg=COLOR_WHITE,
+            font=("Helvetica", 9, "bold"),
+            padx=15,
+            pady=6,
+            bd=0,
+            cursor="hand2"
+        )
+        btn_save.grid(row=0, column=1, padx=10, sticky="w")
+
+
+
+
+    def refresh_dashboard(self):
+        self.load_assignments()
+        self.load_status()
 
