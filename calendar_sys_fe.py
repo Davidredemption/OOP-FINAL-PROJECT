@@ -1,11 +1,13 @@
 import tkinter as tk
 from tkcalendar import Calendar
-from datetime import datetime
+from datetime import datetime, date
 from database import get_assignments_by_date
 
 class CalendarPage(tk.Frame):
     def __init__(self, parent):
         super().__init__(parent, bg="white")
+
+        today = date.today()
 
         # ==================== CALENDAR WORKSPACE ====================
         calendar_container = tk.Frame(self, bg="white", padx=20, pady=20)
@@ -25,9 +27,9 @@ class CalendarPage(tk.Frame):
         self.cal = Calendar(
             calendar_container,
             selectmode="day",
-            year=2026,
-            month=6,
-            day=27,
+            year=today.year,
+            month=today.month,
+            day=today.day,
             background="maroon",
             foreground="white",
             headersbackground="maroon",
