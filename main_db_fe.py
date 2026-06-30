@@ -230,6 +230,8 @@ class MainDBPage(tk.Frame):
         self.next_week_label.pack(anchor="w", padx=30)
 
         self.load_upcoming_deadlines()
+        self.after(500, self.check_reminders)
+
     
     def load_assignments(self):
         for item in self.tree.get_children():
@@ -517,6 +519,25 @@ class MainDBPage(tk.Frame):
 
         self.next_week_label.config(
             text="\n".join(next_week_tasks) if next_week_tasks else "No upcoming deadlines"
+        )
+
+    def check_reminders(self):
+        reminders = database.get_due_reminders()
+
+        if not reminders:
+            return
+
+        message = ""
+
+        for task in reminders:
+            message += (
+                f"• {task['title']}\n"
+                f"Deadline: {task['deadline']}\n\n"
+            )
+
+        messagebox.showinfo(
+            "Assignment Reminder",
+            f"The following assignments are approaching their deadlines:\n\n{message}"
         )
 
 

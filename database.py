@@ -110,6 +110,47 @@ def get_upcoming_assignments(start_date, end_date):
 
     return rows
 
+def get_due_reminders():
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    today = date.today()
+
+    query = """
+        SELECT title, deadline, reminder_type
+        FROM assignments
+        WHERE status = 'Pending'
+    """
+
+    cursor.execute(query)
+    rows = cursor.fetchall()
+
+    reminders = []
+
+    for row in rows:
+        reminder = row["reminder_type"]
+
+        if reminder == "1 Day Before":
+            reminder_date = row["deadline"] - timedelta(days=1)
+
+        elif reminder == "2 Days Before":
+            reminder_date = row["deadline"] - timedelta(days=2)
+
+        elif reminder == "1 Week Before":
+            reminder_date = row["deadline"] - timedelta(days=7)
+
+        else:
+            continue
+
+        if reminder_date == today:
+            reminders.append(row)
+
+    cursor.close()
+    conn.close()
+
+    return reminders
+
+
 def mark_assignment_completed(title):
     conn = get_connection()
     cursor = conn.cursor()

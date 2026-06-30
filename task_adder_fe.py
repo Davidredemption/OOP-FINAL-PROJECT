@@ -148,6 +148,7 @@ class TaskAdderPage(tk.Frame):
             self.dashboard.load_upcoming_deadlines()
 
             messagebox.showinfo("Success", "Assignment saved successfully")
+            self.dashboard.check_reminders()
             self.clear_form()
         except Exception as error:
             self.db.rollback()
