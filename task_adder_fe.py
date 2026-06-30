@@ -202,8 +202,7 @@ class TaskAdderPage(tk.Frame):
             "notes": notes}
 
     def close_connection(self) -> None:
-        try:
+        if self.cursor:
             self.cursor.close()
+        if self.db:
             self.db.close()
-        except Exception:
-            pass
